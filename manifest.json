@@ -1,0 +1,19 @@
+{
+  "name": "Today · 自制定精选",
+  "short_name": "Today",
+  "description": "个人自制定算法精选与调音台（无边框全屏 PWA）",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#F2F2F7",
+  "theme_color": "#F2F2F7",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

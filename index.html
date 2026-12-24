@@ -1,0 +1,1541 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#F2F2F7" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Today" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <link rel="apple-touch-icon" href="./icon.svg" />
+  <title>Today · 自制定精选</title>
+  <style>
+    :root {
+      --bg: #F2F2F7;
+      --surface: #FFFFFF;
+      --surface-2: #F9F9FB;
+      --ink: #111113;
+      --ink-2: #52525B;
+      --ink-3: #8E8E93;
+      --blue: #007AFF;
+      --blue-soft: rgba(0, 122, 255, 0.10);
+      --indigo: #5856D6;
+      --teal: #0EA5E9;
+      --bili: #FB7299;
+      --bili-soft: rgba(251, 114, 153, 0.12);
+      --yt: #FF2D55;
+      --yt-soft: rgba(255, 45, 85, 0.11);
+      --green: #16A34A;
+      --green-soft: rgba(22, 163, 74, 0.11);
+      --amber: #D97706;
+      --amber-soft: rgba(217, 119, 6, 0.11);
+      --sep: rgba(60, 60, 67, 0.11);
+      --radius-xl: 24px;
+      --radius-lg: 18px;
+      --radius-md: 13px;
+      --shadow-hero: 0 18px 40px rgba(15, 23, 42, 0.16);
+      --shadow-card: 0 4px 20px rgba(0, 0, 0, 0.045);
+      --font: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "PingFang SC", "Hiragino Sans GB", "Inter", sans-serif;
+      --mono: "SFMono-Regular", ui-monospace, Consolas, Menlo, monospace;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      font-family: var(--font);
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.5;
+      padding-bottom: calc(108px + env(safe-area-inset-bottom));
+      -webkit-font-smoothing: antialiased;
+    }
+
+    svg.ico {
+      width: 18px;
+      height: 18px;
+      flex-shrink: 0;
+      display: inline-block;
+      vertical-align: middle;
+    }
+
+    .app-shell {
+      max-width: 472px;
+      margin: 0 auto;
+      padding: 18px 18px 0;
+    }
+
+    /* Header */
+    .today-header {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      margin-bottom: 16px;
+      padding-top: 4px;
+    }
+
+    .date-kicker {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--ink-3);
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      margin-bottom: 2px;
+    }
+
+    .large-title {
+      font-size: 32px;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1.08;
+    }
+
+    .header-pill-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      border: none;
+      background: var(--surface);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 700;
+      padding: 7px 12px;
+      border-radius: 999px;
+      box-shadow: var(--shadow-card);
+      cursor: pointer;
+    }
+
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--green);
+    }
+
+    .status-dot.dirty {
+      background: var(--amber);
+    }
+
+    /* iOS Segmented Control */
+    .segmented {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      background: rgba(118, 118, 128, 0.12);
+      border-radius: 11px;
+      padding: 2.5px;
+      margin-bottom: 18px;
+    }
+
+    .seg-btn {
+      border: none;
+      background: transparent;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink-2);
+      padding: 7px 6px;
+      border-radius: 8.5px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      transition: all 0.18s ease;
+    }
+
+    .seg-btn.active {
+      background: #fff;
+      color: var(--ink);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.09);
+      font-weight: 700;
+    }
+
+    /* Hero Editorial Card */
+    .hero-story {
+      position: relative;
+      border-radius: var(--radius-xl);
+      overflow: hidden;
+      background: linear-gradient(145deg, #0B1120 0%, #172554 55%, #1E1B4B 100%);
+      color: #fff;
+      box-shadow: var(--shadow-hero);
+      margin-bottom: 22px;
+    }
+
+    .hero-art {
+      position: absolute;
+      inset: 0;
+      opacity: 0.42;
+      pointer-events: none;
+    }
+
+    .hero-top {
+      position: relative;
+      padding: 22px 20px 18px;
+      min-height: 228px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .hero-kicker-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .hero-kicker {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.07em;
+      color: rgba(255, 255, 255, 0.78);
+      text-transform: uppercase;
+    }
+
+    .hero-duration {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.14);
+      color: #fff;
+    }
+
+    .hero-headline {
+      font-size: 22px;
+      font-weight: 800;
+      line-height: 1.26;
+      letter-spacing: -0.02em;
+      margin-bottom: 12px;
+    }
+
+    .hero-detail {
+      font-size: 13.2px;
+      color: rgba(255, 255, 255, 0.84);
+      line-height: 1.55;
+    }
+
+    .hero-footer {
+      position: relative;
+      background: rgba(255, 255, 255, 0.13);
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+      padding: 13px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      border-top: 1px solid rgba(255, 255, 255, 0.15);
+    }
+
+    .app-meta {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      min-width: 0;
+    }
+
+    .platform-badge {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .badge-yt { background: linear-gradient(145deg, #FF2D55, #E11D48); color: #fff; }
+    .badge-bili { background: linear-gradient(145deg, #FB7299, #EC4899); color: #fff; }
+    .badge-doc { background: linear-gradient(145deg, #5856D6, #4F46E5); color: #fff; }
+
+    .app-meta-text { min-width: 0; }
+    .app-meta-title {
+      font-size: 14px;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .app-meta-sub {
+      font-size: 12px;
+      opacity: 0.78;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .get-btn {
+      border: none;
+      background: #fff;
+      color: var(--blue);
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 800;
+      padding: 7px 18px;
+      border-radius: 999px;
+      cursor: pointer;
+      text-decoration: none;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .get-btn-soft {
+      border: none;
+      background: var(--blue-soft);
+      color: var(--blue);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 800;
+      padding: 7px 15px;
+      border-radius: 999px;
+      cursor: pointer;
+      text-decoration: none;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    /* Grouped Feed Card */
+    .ios-card {
+      background: var(--surface);
+      border-radius: var(--radius-xl);
+      padding: 18px 18px 8px;
+      box-shadow: var(--shadow-card);
+      margin-bottom: 18px;
+    }
+
+    .card-kicker {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--ink-3);
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      margin-bottom: 2px;
+    }
+
+    .card-heading {
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin-bottom: 12px;
+    }
+
+    .feed-row {
+      padding: 14px 0;
+      border-top: 0.5px solid var(--sep);
+    }
+
+    .feed-row.is-watched { opacity: 0.48; }
+
+    .feed-row-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .feed-info { flex: 1; min-width: 0; }
+
+    .slot-kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--blue);
+      margin-bottom: 4px;
+    }
+
+    .slot-kicker.bili { color: var(--bili); }
+
+    .feed-title {
+      font-size: 15px;
+      font-weight: 700;
+      line-height: 1.36;
+      margin-bottom: 5px;
+    }
+
+    .feed-detail {
+      font-size: 12.8px;
+      color: var(--ink-2);
+      line-height: 1.5;
+    }
+
+    .feed-actions {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      margin-top: 10px;
+      flex-wrap: wrap;
+    }
+
+    .mini-pill {
+      border: none;
+      background: #F2F2F7;
+      color: var(--ink-2);
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .mini-pill svg.ico { width: 13px; height: 13px; }
+    .mini-pill.done { background: var(--green-soft); color: var(--green); }
+
+    /* Views */
+    .view-panel { display: none; }
+    .view-panel.active { display: block; animation: fadeIn 0.2s ease; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(5px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ============ REDESIGNED CONCRETE CONSOLE ("调音台") ============ */
+
+    /* Live Blueprint Summary Card */
+    .blueprint-card {
+      background: var(--surface);
+      border-radius: var(--radius-xl);
+      padding: 16px 18px;
+      box-shadow: var(--shadow-card);
+      margin-bottom: 16px;
+    }
+
+    .bp-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+
+    .bp-title {
+      font-size: 14px;
+      font-weight: 800;
+    }
+
+    .bp-count {
+      font-size: 12.5px;
+      font-weight: 800;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--green-soft);
+      color: var(--green);
+    }
+
+    .bp-count.warn {
+      background: var(--yt-soft);
+      color: var(--yt);
+    }
+
+    .alloc-bar {
+      display: flex;
+      height: 10px;
+      border-radius: 999px;
+      overflow: hidden;
+      background: #E5E5EA;
+      gap: 2px;
+      margin-bottom: 10px;
+    }
+
+    .alloc-seg {
+      height: 100%;
+      transition: width 0.22s ease;
+    }
+
+    .bp-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-size: 11.5px;
+      color: var(--ink-2);
+      font-weight: 600;
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .legend-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+    }
+
+    .section-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--ink-3);
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      margin: 18px 0 8px 6px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    /* Scene Cards (Tactile Presets) */
+    .scene-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 9px;
+    }
+
+    .scene-card {
+      border: 1.5px solid transparent;
+      background: var(--surface);
+      border-radius: var(--radius-lg);
+      padding: 13px 11px;
+      text-align: left;
+      cursor: pointer;
+      font-family: inherit;
+      box-shadow: var(--shadow-card);
+      transition: all 0.18s ease;
+    }
+
+    .scene-card.active {
+      border-color: var(--blue);
+      background: #F4F9FF;
+    }
+
+    .scene-icon-wrap {
+      width: 32px;
+      height: 32px;
+      border-radius: 10px;
+      background: #F2F2F7;
+      color: var(--ink);
+      display: grid;
+      place-items: center;
+      margin-bottom: 9px;
+    }
+
+    .scene-card.active .scene-icon-wrap {
+      background: var(--blue);
+      color: #fff;
+    }
+
+    .scene-name {
+      font-size: 13.5px;
+      font-weight: 800;
+      color: var(--ink);
+      margin-bottom: 2px;
+    }
+
+    .scene-meta {
+      font-size: 11px;
+      color: var(--ink-3);
+      line-height: 1.35;
+    }
+
+    /* Platform Floor Card (Bilibili Guarantee) */
+    .ios-group {
+      background: var(--surface);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-card);
+      overflow: hidden;
+    }
+
+    .ios-cell {
+      padding: 13px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      border-bottom: 0.5px solid var(--sep);
+    }
+
+    .ios-cell:last-child { border-bottom: none; }
+
+    .cell-main { min-width: 0; flex: 1; }
+    .cell-title { font-size: 14.5px; font-weight: 700; display: flex; align-items: center; gap: 6px; }
+    .cell-sub { font-size: 12px; color: var(--ink-3); margin-top: 1px; }
+
+    .floor-pills {
+      display: flex;
+      gap: 6px;
+    }
+
+    .floor-btn {
+      border: 1.5px solid transparent;
+      background: #F2F2F7;
+      color: var(--ink-2);
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 800;
+      padding: 6px 11px;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+
+    .floor-btn.active {
+      background: var(--bili-soft);
+      color: var(--bili);
+      border-color: var(--bili);
+    }
+
+    /* Topic Stepper Rows */
+    .stepper {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      flex-shrink: 0;
+    }
+
+    .step-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 9px;
+      border: none;
+      background: #F2F2F7;
+      color: var(--blue);
+      font-size: 17px;
+      font-weight: 700;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+    }
+
+    .step-val {
+      min-width: 18px;
+      text-align: center;
+      font-size: 15px;
+      font-weight: 800;
+    }
+
+    /* Style Capsules (Replacing abstract mood textarea) */
+    .capsule-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 14px 16px;
+    }
+
+    .style-capsule {
+      border: 1.5px solid var(--sep);
+      background: var(--surface-2);
+      color: var(--ink-2);
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 700;
+      padding: 7px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: all 0.15s ease;
+    }
+
+    .style-capsule.active {
+      background: var(--blue-soft);
+      border-color: var(--blue);
+      color: var(--blue);
+    }
+
+    .style-capsule svg.ico { width: 14px; height: 14px; }
+
+    /* Boost Input */
+    .ios-input {
+      width: 100%;
+      border: none;
+      background: transparent;
+      font-family: inherit;
+      font-size: 14.5px;
+      color: var(--ink);
+      outline: none;
+    }
+
+    .ttl-group {
+      display: flex;
+      gap: 6px;
+    }
+
+    .ttl-btn {
+      border: none;
+      background: #F2F2F7;
+      color: var(--ink-2);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    .ttl-btn.active {
+      background: var(--ink);
+      color: #fff;
+    }
+
+    /* Creator Roster */
+    .creator-badge {
+      font-size: 10.5px;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 6px;
+    }
+
+    .cb-bili { background: var(--bili-soft); color: var(--bili); }
+    .cb-yt { background: var(--yt-soft); color: var(--yt); }
+    .cb-ban { background: #F2F2F7; color: var(--ink-2); }
+
+    .rm-btn {
+      border: none;
+      background: transparent;
+      color: var(--ink-3);
+      cursor: pointer;
+      padding: 4px;
+      display: grid;
+      place-items: center;
+    }
+
+    .rm-btn:hover { color: var(--yt); }
+
+    .primary-ios-btn {
+      width: 100%;
+      border: none;
+      background: var(--blue);
+      color: #fff;
+      font-family: inherit;
+      font-size: 15.5px;
+      font-weight: 700;
+      padding: 14px;
+      border-radius: 16px;
+      cursor: pointer;
+      box-shadow: 0 8px 22px rgba(0, 122, 255, 0.28);
+      margin-top: 16px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .primary-ios-btn:disabled {
+      opacity: 0.42;
+      box-shadow: none;
+      cursor: not-allowed;
+    }
+
+    pre.doc-box {
+      background: #141417;
+      color: #E4E4E7;
+      border-radius: 18px;
+      padding: 16px;
+      font-family: var(--mono);
+      font-size: 11.8px;
+      line-height: 1.65;
+      overflow-x: auto;
+      white-space: pre-wrap;
+      max-height: 380px;
+      overflow-y: auto;
+    }
+
+    /* Floating Frosted Tab Bar (SF Symbols style) */
+    .tabbar-wrap {
+      position: fixed;
+      left: 0; right: 0; bottom: 0;
+      display: flex;
+      justify-content: center;
+      padding: 10px 16px 16px;
+      pointer-events: none;
+      z-index: 50;
+    }
+
+    .tabbar {
+      pointer-events: auto;
+      width: 100%;
+      max-width: 436px;
+      background: rgba(255, 255, 255, 0.86);
+      backdrop-filter: blur(26px);
+      -webkit-backdrop-filter: blur(26px);
+      border: 0.5px solid rgba(0, 0, 0, 0.08);
+      border-radius: 28px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.11);
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      padding: 6px;
+    }
+
+    .tab-btn {
+      border: none;
+      background: transparent;
+      color: var(--ink-3);
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 7px 4px;
+      border-radius: 22px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      transition: all 0.16s ease;
+    }
+
+    .tab-btn svg.ico { width: 20px; height: 20px; }
+    .tab-btn.active { color: var(--blue); background: rgba(0, 122, 255, 0.09); }
+
+    .toast {
+      position: fixed;
+      top: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(17, 17, 19, 0.92);
+      backdrop-filter: blur(12px);
+      color: #fff;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 10px 18px;
+      border-radius: 999px;
+      display: none;
+      z-index: 99;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.22);
+    }
+  </style>
+</head>
+<body>
+  <div class="toast" id="toast"></div>
+
+  <div id="auth-gate" style="display:none; max-width:440px; margin:48px auto; padding:0 18px;">
+    <div class="ios-card" style="padding:20px;">
+      <div class="card-kicker">SECURE ACCESS</div>
+      <div class="card-heading" style="margin-bottom:8px;">手机端验证</div>
+      <p style="font-size:13px; color:var(--ink-2); margin-bottom:14px;">当前为双账号访问模式，请输入 <code>ACCESS_TOKEN</code>（或使用带 <code>?k=口令</code> 的书签链接打开）。验证一次后本机自动记住。</p>
+      <div class="ios-group" style="margin-bottom:10px; border:1px solid var(--sep);">
+        <div class="ios-cell">
+          <input type="password" id="auth-token-input" class="ios-input" placeholder="输入 ACCESS_TOKEN" />
+        </div>
+      </div>
+      <button type="button" class="primary-ios-btn" id="auth-submit-btn" style="margin-top:8px;">解锁进入 Today</button>
+      <div id="auth-err" style="color:var(--yt); font-size:12.5px; font-weight:700; margin-top:8px;"></div>
+    </div>
+  </div>
+
+  <main class="app-shell" id="app-shell">
+    <!-- TAB 1: TODAY FEED -->
+    <section id="panel-today" class="view-panel active">
+      <div class="today-header">
+        <div>
+          <div class="date-kicker" id="today-date-label">今日精选</div>
+          <h1 class="large-title">Today</h1>
+        </div>
+        <button type="button" class="header-pill-btn" id="jump-tuner-btn">
+          <span class="status-dot" id="header-dot"></span>
+          <span id="header-preset-name">硬核拆机局</span>
+        </button>
+      </div>
+
+      <div class="segmented" role="tablist">
+        <button type="button" class="seg-btn active" data-filter="all">全部精选</button>
+        <button type="button" class="seg-btn" data-filter="video">
+          <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="6 3 20 12 6 21 6 3"/></svg>
+          <span id="seg-video-label">视频</span>
+        </button>
+        <button type="button" class="seg-btn" data-filter="article">
+          <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>
+          <span id="seg-article-label">精读</span>
+        </button>
+      </div>
+
+      <div id="hero-slot"></div>
+
+      <div class="ios-card">
+        <div class="card-kicker">CURATED BY YOUR ALGORITHM</div>
+        <div class="card-heading">今日必看清单</div>
+        <div id="feed-list"></div>
+      </div>
+    </section>
+
+    <!-- TAB 2: REDESIGNED CONCRETE TUNER ("调音台") -->
+    <section id="panel-tuner" class="view-panel">
+      <div class="today-header">
+        <div>
+          <div class="date-kicker">ALGORITHM TUNER</div>
+          <h1 class="large-title">调音台</h1>
+        </div>
+        <span class="header-pill-btn" id="sync-pill" style="cursor:default;">
+          <span class="status-dot" id="tuner-dot"></span>
+          <span id="tuner-status-txt">已编译同步</span>
+        </span>
+      </div>
+
+      <!-- Live Allocation Blueprint -->
+      <div class="blueprint-card">
+        <div class="bp-top">
+          <span class="bp-title">今晚 7 条视频实时配比</span>
+          <span class="bp-count" id="bp-count">7 / 7 条</span>
+        </div>
+        <div class="alloc-bar" id="alloc-bar"></div>
+        <div class="bp-legend" id="bp-legend"></div>
+      </div>
+
+      <!-- 1. Concrete Scene Presets -->
+      <div class="section-label"><span>1. 今晚看什么场景</span><span>一键联动全套</span></div>
+      <div class="scene-grid" id="scene-grid"></div>
+
+      <!-- 2. Explicit Platform Guarantee -->
+      <div class="section-label"><span>2. 平台来源硬保底</span><span>杜绝全变 YouTube</span></div>
+      <div class="ios-group">
+        <div class="ios-cell">
+          <div class="cell-main">
+            <div class="cell-title">
+              <span class="creator-badge cb-bili">B 站</span>
+              <span>每日最少保留</span>
+            </div>
+            <div class="cell-sub" id="bili-floor-desc">优先巡检 B 站白名单，不足时从常青池补位</div>
+          </div>
+          <div class="floor-pills" id="bili-floor-pills"></div>
+        </div>
+      </div>
+
+      <!-- 3. Concrete Topic Allocation -->
+      <div class="section-label"><span>3. 细分频道槽位</span><span>具体到方向</span></div>
+      <div class="ios-group" id="topic-list"></div>
+
+      <!-- 4. Tactile Style Capsules (Replaces vague mood box) -->
+      <div class="section-label"><span>4. 选材口味开关</span><span>点选即生效</span></div>
+      <div class="ios-group">
+        <div class="capsule-wrap" id="style-capsules"></div>
+        <div class="ios-cell" style="border-top: 0.5px solid var(--sep);">
+          <div class="cell-main">
+            <div class="cell-title" style="font-size:13px; color:var(--ink-3); margin-bottom:4px;">本周临时专题（Boost）</div>
+            <input type="text" id="boost-input" class="ios-input" placeholder="例如：低功耗模拟前端降噪实战" />
+          </div>
+          <div class="ttl-group" id="ttl-group"></div>
+        </div>
+      </div>
+
+      <!-- 5. Creator Roster -->
+      <div class="section-label"><span>5. 优先巡检白名单 &amp; 拉黑</span></div>
+      <div class="ios-group">
+        <div class="ios-cell">
+          <select id="roster-kind" style="border:none; background:transparent; font-family:inherit; font-size:13px; font-weight:700; color:var(--blue); outline:none;">
+            <option value="bili_wl">B站白名单</option>
+            <option value="yt_wl">YT白名单</option>
+            <option value="ban">永久拉黑</option>
+          </select>
+          <input type="text" id="roster-input" class="ios-input" placeholder="输入 UP 主或频道名" />
+          <button type="button" class="get-btn-soft" id="roster-add-btn">添加</button>
+        </div>
+        <div id="roster-list"></div>
+      </div>
+
+      <button type="button" class="primary-ios-btn" id="compile-btn">
+        <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+        <span>保存并编译《今日算法指令卡》</span>
+      </button>
+    </section>
+
+    <!-- TAB 3: COMPILED CONTRACT & IMPORT -->
+    <section id="panel-contract" class="view-panel">
+      <div class="today-header">
+        <div>
+          <div class="date-kicker">COMPILED DRIVE CONTRACT</div>
+          <h1 class="large-title">指令卡</h1>
+        </div>
+        <button type="button" class="get-btn-soft" id="copy-contract-btn">复制文本</button>
+      </div>
+
+      <div class="ios-card" style="padding:16px;">
+        <div class="card-kicker">MANUAL FALLBACK IMPORT</div>
+        <div class="card-heading" style="font-size:16px; margin-bottom:8px;">手动导入推送（兜底）</div>
+        <textarea id="import-text" rows="3" style="width:100%; border:1px solid var(--sep); border-radius:12px; padding:10px; font-family:inherit; font-size:13px; outline:none; resize:vertical;" placeholder="粘贴 JSON 或带链接的推送文本，一键刷新 Today 卡片..."></textarea>
+        <button type="button" class="primary-ios-btn" id="import-btn" style="margin-top:10px; padding:11px; font-size:14px;">解析并刷新 Today 卡片</button>
+      </div>
+
+      <div class="ios-card" style="padding:16px;">
+        <div class="card-kicker">REAL-TIME OUTPUT TO GOOGLE DOC</div>
+        <div class="card-heading" style="font-size:16px; margin-bottom:10px;">《今日算法指令卡》实时编译结果</div>
+        <pre class="doc-box" id="contract-preview">加载中...</pre>
+        <div id="drive-links" style="display:flex; flex-wrap:wrap; gap:8px; margin-top:12px;"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Floating Frosted Tab Bar (Zero Emojis, SF Symbols-grade SVG) -->
+  <nav class="tabbar-wrap" id="tabbar-wrap" aria-label="主导航">
+    <div class="tabbar">
+      <button type="button" class="tab-btn active" data-tab="today">
+        <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="4"/><line x1="7" y1="8" x2="17" y2="8"/><line x1="7" y1="12" x2="14" y2="12"/><line x1="7" y1="16" x2="11" y2="16"/></svg>
+        <span>Today</span>
+      </button>
+      <button type="button" class="tab-btn" data-tab="tuner">
+        <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>
+        <span>调音台</span>
+      </button>
+      <button type="button" class="tab-btn" data-tab="contract">
+        <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg>
+        <span>指令卡</span>
+      </button>
+    </div>
+  </nav>
+
+  <script>
+    (function () {
+      const SCENES = {
+        hardcore: {
+          name: '硬核拆机局',
+          meta: '15–35分 · 强实测',
+          biliFloor: 2,
+          duration: [15, 35],
+          icon: '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><line x1="9" y1="1" x2="9" y2="4"/><line x1="15" y1="1" x2="15" y2="4"/><line x1="9" y1="20" x2="9" y2="23"/><line x1="15" y1="20" x2="15" y2="23"/><line x1="20" y1="9" x2="23" y2="9"/><line x1="20" y1="14" x2="23" y2="14"/><line x1="1" y1="9" x2="4" y2="9"/><line x1="1" y1="14" x2="4" y2="14"/></svg>',
+          counts: [3, 2, 2, 0]
+        },
+        chill: {
+          name: '下班轻充电',
+          meta: '8–18分 · 轻松视野',
+          biliFloor: 3,
+          duration: [8, 18],
+          icon: '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8h1a4 4 0 0 1 0 8h-1"/><path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"/><line x1="6" y1="1" x2="6" y2="4"/><line x1="10" y1="1" x2="10" y2="4"/><line x1="14" y1="1" x2="14" y2="4"/></svg>',
+          counts: [1, 2, 2, 2]
+        },
+        sprint: {
+          name: '死磕专题周',
+          meta: '10–30分 · 聚焦攻关',
+          biliFloor: 2,
+          duration: [10, 30],
+          icon: '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>',
+          counts: [4, 2, 1, 0]
+        }
+      };
+
+      const STYLE_OPTIONS = [
+        { id: 'measured', label: '要实测数据 / 示波器实拍' },
+        { id: 'no_lecture', label: '拒纯公式念稿' },
+        { id: 'postmortem', label: '偏一线工程复盘' },
+        { id: 'counter', label: '带反直觉跨界视角' },
+        { id: 'no_clickbait', label: '强过滤标题党' }
+      ];
+
+      const ICONS = {
+        yt: '<svg class="ico" viewBox="0 0 24 24" fill="currentColor"><path d="M21.6 7.2a2.7 2.7 0 0 0-1.9-1.9C18 4.8 12 4.8 12 4.8s-6 0-7.7.5a2.7 2.7 0 0 0-1.9 1.9C2 8.9 2 12 2 12s0 3.1.4 4.8a2.7 2.7 0 0 0 1.9 1.9c1.7.5 7.7.5 7.7.5s6 0 7.7-.5a2.7 2.7 0 0 0 1.9-1.9c.4-1.7.4-4.8.4-4.8s0-3.1-.4-4.8zM10 15.2V8.8L15.6 12 10 15.2z"/></svg>',
+        bili: '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="13" rx="3"/><path d="M8 3l3 3"/><path d="M16 3l-3 3"/><line x1="9" y1="11" x2="9" y2="14"/><line x1="15" y1="11" x2="15" y2="14"/></svg>',
+        doc: '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>',
+        check: '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>',
+        bookmark: '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>',
+        ban: '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><line x1="5.6" y1="5.6" x2="18.4" y2="18.4"/></svg>',
+        x: '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>'
+      };
+
+      const DEFAULT_API_URL = 'https://script.google.com/macros/s/AKfycbzs9EpxifHNjO1XKqJRrOB5weGIHf7qgYsdJdVdtu6tkEpkfmxZwjyDnbFjJ6gFzC3J/exec';
+      const API_URL_STORAGE_KEY = 'today_pwa_api_url';
+      const CACHE_STORAGE_KEY = 'today_pwa_cache_v1';
+      const TOKEN_STORAGE_KEY = 'gas_algo_console_token';
+      const URL_PARAMS = new URLSearchParams(window.location.search);
+      const SERVER_INITIAL_TOKEN = (URL_PARAMS.get('k') || '').trim();
+      const API_URL = (URL_PARAMS.get('api') || '').trim() || (function () {
+        try { return localStorage.getItem(API_URL_STORAGE_KEY) || ''; } catch (e) { return ''; }
+      })() || DEFAULT_API_URL;
+      if (URL_PARAMS.get('api')) {
+        try { localStorage.setItem(API_URL_STORAGE_KEY, API_URL); } catch (e) {}
+      }
+
+      async function callGasApi(action, args, token) {
+        const res = await fetch(API_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action, args: args || {}, token: token || '' })
+        });
+        const text = await res.text();
+        let json;
+        try {
+          json = JSON.parse(text);
+        } catch (e) {
+          throw new Error('接口返回非 JSON（请确认网络或 GAS 部署权限）');
+        }
+        if (!json.ok) throw new Error(json.error || '请求失败');
+        return json.data;
+      }
+
+      function saveBootstrapCache(data) {
+        try { localStorage.setItem(CACHE_STORAGE_KEY, JSON.stringify(data)); } catch (e) {}
+      }
+      function loadBootstrapCache() {
+        try {
+          const raw = localStorage.getItem(CACHE_STORAGE_KEY);
+          return raw ? JSON.parse(raw) : null;
+        } catch (e) { return null; }
+      }
+
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', () => {
+          navigator.serviceWorker.register('./sw.js').catch(() => {});
+        });
+      }
+
+      let currentToken = '';
+      let state = null;
+      let feedItems = [];
+      let feedDate = '';
+      let activeFilter = 'all';
+
+      function esc(str) {
+        return String(str == null ? '' : str)
+          .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+      }
+      function safeUrl(url) {
+        const u = String(url || '').trim();
+        return /^https?:\/\//i.test(u) ? u : '#';
+      }
+      function resolveInitialToken() {
+        if (SERVER_INITIAL_TOKEN) {
+          try { localStorage.setItem(TOKEN_STORAGE_KEY, SERVER_INITIAL_TOKEN); } catch (e) {}
+          return SERVER_INITIAL_TOKEN;
+        }
+        try { return localStorage.getItem(TOKEN_STORAGE_KEY) || ''; } catch (e) { return ''; }
+      }
+      function calcLocalExpireDate(days) {
+        const d = new Date();
+        d.setDate(d.getDate() + Number(days || 7));
+        return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+      }
+      function showAuthGate(errMsg) {
+        document.getElementById('app-shell').style.display = 'none';
+        document.getElementById('tabbar-wrap').style.display = 'none';
+        document.getElementById('auth-gate').style.display = 'block';
+        document.getElementById('auth-err').textContent = errMsg || '';
+      }
+      function handleAuthError(err) {
+        if (err && err.message && err.message.indexOf('AUTH_REQUIRED') !== -1) {
+          showAuthGate(currentToken ? '口令不正确或已失效，请重试' : '');
+          return true;
+        }
+        return false;
+      }
+
+      function showToast(msg) {
+        const t = document.getElementById('toast');
+        t.textContent = msg;
+        t.style.display = 'block';
+        clearTimeout(window._tt);
+        window._tt = setTimeout(() => { t.style.display = 'none'; }, 2200);
+      }
+
+      function markDirty(isDirty) {
+        document.getElementById('header-dot').classList.toggle('dirty', isDirty);
+        document.getElementById('tuner-dot').classList.toggle('dirty', isDirty);
+        document.getElementById('tuner-status-txt').textContent = isDirty ? '有未保存改动' : '已编译同步';
+      }
+
+      function switchTab(tab) {
+        document.querySelectorAll('.view-panel').forEach(p => p.classList.toggle('active', p.id === 'panel-' + tab));
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      function badgeMeta(platform) {
+        if (/youtube/i.test(platform)) return { cls: 'badge-yt', ico: ICONS.yt, isBili: false };
+        if (/b\s*站|bili|哔哩/i.test(platform)) return { cls: 'badge-bili', ico: ICONS.bili, isBili: true };
+        return { cls: 'badge-doc', ico: ICONS.doc, isBili: false };
+      }
+
+      function renderFeed() {
+        const vCount = feedItems.filter(it => it.type === 'video').length;
+        const aCount = feedItems.filter(it => it.type === 'article').length;
+        document.getElementById('seg-video-label').textContent = `视频 (${vCount})`;
+        document.getElementById('seg-article-label').textContent = `精读 (${aCount})`;
+        if (feedDate) {
+          const p = String(feedDate).split('-');
+          document.getElementById('today-date-label').textContent = p.length === 3 ? `${Number(p[1])}月${Number(p[2])}日 · 今日精选` : (feedDate + ' · 今日精选');
+        }
+        const list = activeFilter === 'all' ? feedItems : feedItems.filter(it => it.type === activeFilter);
+        const hero = list.find(it => it.featured) || list[0];
+        const rest = list.filter(it => it !== hero);
+
+        const heroWrap = document.getElementById('hero-slot');
+        if (hero) {
+          const b = badgeMeta(hero.platform || '');
+          heroWrap.innerHTML = `
+            <article class="hero-story">
+              <svg class="hero-art" viewBox="0 0 440 280" preserveAspectRatio="none" aria-hidden="true">
+                <defs>
+                  <radialGradient id="g1" cx="85%" cy="15%" r="60%">
+                    <stop offset="0%" stop-color="#38BDF8" stop-opacity="0.9"/>
+                    <stop offset="100%" stop-color="#38BDF8" stop-opacity="0"/>
+                  </radialGradient>
+                  <radialGradient id="g2" cx="15%" cy="85%" r="55%">
+                    <stop offset="0%" stop-color="#818CF8" stop-opacity="0.8"/>
+                    <stop offset="100%" stop-color="#818CF8" stop-opacity="0"/>
+                  </radialGradient>
+                </defs>
+                <rect width="440" height="280" fill="url(#g1)"/>
+                <rect width="440" height="280" fill="url(#g2)"/>
+                <path d="M0 175 Q 70 130, 140 165 T 280 150 T 440 120" fill="none" stroke="rgba(255,255,255,0.22)" stroke-width="1.5"/>
+                <path d="M0 205 Q 90 160, 180 195 T 340 175 T 440 155" fill="none" stroke="rgba(255,255,255,0.12)" stroke-width="1.2"/>
+              </svg>
+              <div class="hero-top">
+                <div>
+                  <div class="hero-kicker-row">
+                    <span class="hero-kicker">${hero.slot || '今日主打'}</span>
+                    <span class="hero-duration">${hero.duration || ''}</span>
+                  </div>
+                  <h2 class="hero-headline">${hero.title || ''}</h2>
+                </div>
+                <p class="hero-detail">${hero.hard_detail || ''}</p>
+              </div>
+              <div class="hero-footer">
+                <div class="app-meta">
+                  <div class="platform-badge ${b.cls}">${b.ico}</div>
+                  <div class="app-meta-text">
+                    <div class="app-meta-title">${hero.creator || ''}</div>
+                    <div class="app-meta-sub">${hero.platform || ''} · 原生 App 直达</div>
+                  </div>
+                </div>
+                <a class="get-btn" href="${hero.url}" target="_blank" rel="noopener noreferrer">${hero.type === 'video' ? '观看' : '阅读'}</a>
+              </div>
+            </article>
+          `;
+        } else {
+          heroWrap.innerHTML = '';
+        }
+
+        if (rest.length === 0 && !hero) {
+          document.getElementById('feed-list').innerHTML = '<div style="padding:18px 0; color:var(--ink-3); font-size:13.5px;">暂无推荐内容，请等待定时任务推送或在「指令卡」页手动导入。</div>';
+          return;
+        }
+
+        document.getElementById('feed-list').innerHTML = rest.map(it => {
+          const b = badgeMeta(it.platform || '');
+          return `
+            <div class="feed-row ${it.watched ? 'is-watched' : ''}">
+              <div class="feed-row-top">
+                <div class="platform-badge ${b.cls}">${b.ico}</div>
+                <div class="feed-info">
+                  <div class="slot-kicker ${b.isBili ? 'bili' : ''}">${it.slot || ''} · ${it.platform || ''} · ${it.duration || ''}</div>
+                  <div class="feed-title">${it.title || ''}</div>
+                  <div class="feed-detail">${it.hard_detail || ''}</div>
+                </div>
+                <a class="get-btn-soft" href="${it.url}" target="_blank" rel="noopener noreferrer">打开</a>
+              </div>
+              <div class="feed-actions">
+                <button type="button" class="mini-pill ${it.watched ? 'done' : ''}" data-watch="${it.id}">${ICONS.check}<span>${it.watched ? '已看归档' : '标记已看'}</span></button>
+                <button type="button" class="mini-pill" data-evergreen="${it.id}">${ICONS.bookmark}<span>存常青池</span></button>
+                <button type="button" class="mini-pill" data-dismiss="${it.id}">${ICONS.ban}<span>不想看</span></button>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      function renderTuner() {
+        if (!state) return;
+        const sceneObj = SCENES[state.scene] || SCENES.hardcore;
+        document.getElementById('header-preset-name').textContent = sceneObj.name;
+
+        const total = state.topics.reduce((s, t) => s + Number(t.count || 0), 0);
+        const bpCount = document.getElementById('bp-count');
+        bpCount.textContent = `${total} / 7 条`;
+        bpCount.classList.toggle('warn', total !== 7);
+        document.getElementById('compile-btn').disabled = total !== 7;
+
+        const denom = Math.max(total, 7);
+        document.getElementById('alloc-bar').innerHTML = state.topics
+          .filter(t => t.count > 0)
+          .map(t => `<div class="alloc-seg" style="width:${(t.count / denom) * 100}%; background:${t.color};"></div>`)
+          .join('');
+
+        const ytAuto = Math.max(0, 7 - Number(state.biliFloor || 0));
+        document.getElementById('bp-legend').innerHTML = [
+          ...state.topics.filter(t => t.count > 0).map(t => `<span class="legend-item"><span class="legend-dot" style="background:${t.color};"></span>${t.name} ×${t.count}</span>`),
+          `<span class="legend-item"><span class="legend-dot" style="background:var(--bili);"></span>B站保底 ≥${state.biliFloor} / YT约${ytAuto}</span>`
+        ].join('');
+
+        document.getElementById('scene-grid').innerHTML = Object.keys(SCENES).map(k => `
+          <button type="button" class="scene-card ${state.scene === k ? 'active' : ''}" data-scene="${k}">
+            <div class="scene-icon-wrap">${SCENES[k].icon}</div>
+            <div class="scene-name">${SCENES[k].name}</div>
+            <div class="scene-meta">${SCENES[k].meta}</div>
+          </button>
+        `).join('');
+
+        document.getElementById('bili-floor-pills').innerHTML = [0, 2, 3, 4].map(n => `
+          <button type="button" class="floor-btn ${Number(state.biliFloor) === n ? 'active' : ''}" data-floor="${n}">${n === 0 ? '不限' : n + ' 条'}</button>
+        `).join('');
+
+        document.getElementById('topic-list').innerHTML = state.topics.map((t, idx) => `
+          <div class="ios-cell">
+            <div class="cell-main">
+              <div class="cell-title"><span class="legend-dot" style="background:${t.color};"></span><span>${t.name}</span></div>
+              <div class="cell-sub">${t.sub}</div>
+            </div>
+            <div class="stepper">
+              <button type="button" class="step-btn" data-step="-1" data-idx="${idx}">−</button>
+              <span class="step-val">${t.count}</span>
+              <button type="button" class="step-btn" data-step="1" data-idx="${idx}">+</button>
+            </div>
+          </div>
+        `).join('');
+
+        document.getElementById('style-capsules').innerHTML = STYLE_OPTIONS.map(opt => {
+          const on = (state.styles || []).includes(opt.id);
+          return `
+            <button type="button" class="style-capsule ${on ? 'active' : ''}" data-style="${opt.id}">
+              ${on ? ICONS.check : ''}
+              <span>${opt.label}</span>
+            </button>
+          `;
+        }).join('');
+
+        document.getElementById('boost-input').value = state.boost || '';
+        document.getElementById('ttl-group').innerHTML = [3, 7, 14].map(d => `
+          <button type="button" class="ttl-btn ${Number(state.boostTtl) === d ? 'active' : ''}" data-ttl="${d}">${d}天</button>
+        `).join('');
+
+        document.getElementById('roster-list').innerHTML = (state.roster || []).map((r, idx) => {
+          const badge = r.kind === 'bili_wl' ? '<span class="creator-badge cb-bili">B站白名单</span>'
+            : (r.kind === 'yt_wl' ? '<span class="creator-badge cb-yt">YT白名单</span>' : '<span class="creator-badge cb-ban">已拉黑</span>');
+          return `
+            <div class="ios-cell">
+              <div class="cell-title" style="font-size:14px;">${badge}<span>${r.name}</span></div>
+              <button type="button" class="rm-btn" data-rm-roster="${idx}" aria-label="移除 ${r.name}">${ICONS.x}</button>
+            </div>
+          `;
+        }).join('');
+      }
+
+      document.querySelectorAll('.tab-btn').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tab)));
+      document.getElementById('jump-tuner-btn').addEventListener('click', () => switchTab('tuner'));
+
+      document.querySelectorAll('.seg-btn').forEach(b => {
+        b.addEventListener('click', () => {
+          activeFilter = b.dataset.filter;
+          document.querySelectorAll('.seg-btn').forEach(x => x.classList.toggle('active', x === b));
+          renderFeed();
+        });
+      });
+
+      document.getElementById('feed-list').addEventListener('click', (e) => {
+        const w = e.target.closest('[data-watch]');
+        const ev = e.target.closest('[data-evergreen]');
+        const dis = e.target.closest('[data-dismiss]');
+        if (w) {
+          const id = w.dataset.watch;
+          callGasApi('markItemWatched', { itemId: id }, currentToken)
+            .then(res => {
+              feedItems = res.feed.items || [];
+              renderFeed();
+              showToast(res.watched ? '已标记已看并写入 7 天归档' : '已取消已看标记');
+            })
+            .catch(err => { if (!handleAuthError(err)) showToast('操作失败：' + err.message); });
+        } else if (ev) {
+          const item = feedItems.find(it => it.id === ev.dataset.evergreen);
+          if (item) {
+            callGasApi('saveItemToEvergreen', { item }, currentToken)
+              .then(() => showToast('已存入《常青待看池》'))
+              .catch(err => { if (!handleAuthError(err)) showToast('操作失败：' + err.message); });
+          }
+        } else if (dis) {
+          const id = dis.dataset.dismiss;
+          const item = feedItems.find(it => it.id === id);
+          feedItems = feedItems.filter(it => it.id !== id);
+          renderFeed();
+          callGasApi('dismissAndBlacklist', { itemId: id, creatorName: item ? item.creator : '' }, currentToken)
+            .then(res => {
+              state = res.state;
+              document.getElementById('contract-preview').textContent = res.compiledText;
+              renderTuner();
+              showToast('已移除并拉黑该作者，指令卡已更新');
+            })
+            .catch(err => { if (!handleAuthError(err)) showToast('操作失败：' + err.message); });
+        }
+      });
+
+      document.getElementById('scene-grid').addEventListener('click', (e) => {
+        const card = e.target.closest('[data-scene]');
+        if (!card) return;
+        const k = card.dataset.scene;
+        state.scene = k;
+        state.biliFloor = SCENES[k].biliFloor;
+        state.duration = [...SCENES[k].duration];
+        SCENES[k].counts.forEach((c, i) => { if (state.topics[i]) state.topics[i].count = c; });
+        markDirty(true);
+        renderTuner();
+      });
+
+      document.getElementById('bili-floor-pills').addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-floor]');
+        if (!btn) return;
+        state.biliFloor = Number(btn.dataset.floor);
+        markDirty(true);
+        renderTuner();
+      });
+
+      document.getElementById('topic-list').addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-step]');
+        if (!btn) return;
+        const idx = Number(btn.dataset.idx);
+        const next = Number(state.topics[idx].count) + Number(btn.dataset.step);
+        if (next < 0 || next > 7) return;
+        state.topics[idx].count = next;
+        markDirty(true);
+        renderTuner();
+      });
+
+      document.getElementById('style-capsules').addEventListener('click', (e) => {
+        const cap = e.target.closest('[data-style]');
+        if (!cap) return;
+        const id = cap.dataset.style;
+        if (state.styles.includes(id)) state.styles = state.styles.filter(s => s !== id);
+        else state.styles.push(id);
+        markDirty(true);
+        renderTuner();
+      });
+
+      document.getElementById('boost-input').addEventListener('input', (e) => {
+        state.boost = e.target.value.trim();
+        markDirty(true);
+      });
+
+      document.getElementById('ttl-group').addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-ttl]');
+        if (!btn) return;
+        state.boostTtl = Number(btn.dataset.ttl);
+        markDirty(true);
+        renderTuner();
+      });
+
+      document.getElementById('roster-add-btn').addEventListener('click', () => {
+        const inp = document.getElementById('roster-input');
+        const val = inp.value.trim();
+        if (!val) return;
+        state.roster.unshift({ name: val, kind: document.getElementById('roster-kind').value });
+        inp.value = '';
+        markDirty(true);
+        renderTuner();
+      });
+
+      document.getElementById('roster-list').addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-rm-roster]');
+        if (!btn) return;
+        state.roster.splice(Number(btn.dataset.rmRoster), 1);
+        markDirty(true);
+        renderTuner();
+      });
+
+      document.getElementById('compile-btn').addEventListener('click', () => {
+        const btn = document.getElementById('compile-btn');
+        if (state.boost) {
+          state.boostExpiresAt = calcLocalExpireDate(state.boostTtl || 7);
+        } else {
+          state.boostExpiresAt = '';
+        }
+        btn.disabled = true;
+        callGasApi('saveAndCompile', { payload: state }, currentToken)
+          .then(res => {
+            btn.disabled = false;
+            state = res.state;
+            document.getElementById('contract-preview').textContent = res.compiledText;
+            markDirty(false);
+            showToast('已保存并编译《今日算法指令卡》');
+          })
+          .catch(err => {
+            btn.disabled = false;
+            if (!handleAuthError(err)) showToast('保存失败：' + err.message);
+          });
+      });
+
+      document.getElementById('import-btn').addEventListener('click', () => {
+        const raw = document.getElementById('import-text').value.trim();
+        if (!raw) { showToast('请先粘贴内容'); return; }
+        callGasApi('importRawPushText', { rawText: raw }, currentToken)
+          .then(res => {
+            feedItems = res.feed.items || [];
+            feedDate = res.feed.date || '';
+            renderFeed();
+            document.getElementById('import-text').value = '';
+            switchTab('today');
+            showToast('已解析并刷新 Today 卡片');
+          })
+          .catch(err => { if (!handleAuthError(err)) showToast('导入失败：' + err.message); });
+      });
+
+      document.getElementById('copy-contract-btn').addEventListener('click', () => {
+        const txt = document.getElementById('contract-preview').textContent;
+        const ta = document.createElement('textarea');
+        ta.value = txt; ta.style.position = 'fixed'; ta.style.opacity = '0';
+        document.body.appendChild(ta); ta.select();
+        try { document.execCommand('copy'); showToast('已复制指令卡文本'); } catch (e) {}
+        document.body.removeChild(ta);
+      });
+
+      function applyBootstrapData(data, isFromCache) {
+        document.getElementById('auth-gate').style.display = 'none';
+        document.getElementById('app-shell').style.display = 'block';
+        document.getElementById('tabbar-wrap').style.display = 'flex';
+        state = data.state;
+        feedItems = (data.feed && data.feed.items) || [];
+        feedDate = (data.feed && data.feed.date) || data.today || '';
+        document.getElementById('contract-preview').textContent = data.compiledText || '';
+        if (data.links) {
+          document.getElementById('drive-links').innerHTML = `
+            <a class="get-btn-soft" target="_blank" rel="noopener" href="${esc(safeUrl(data.links.sheet))}">Sheet 底座</a>
+            <a class="get-btn-soft" target="_blank" rel="noopener" href="${esc(safeUrl(data.links.instructionDoc))}">指令卡 Doc</a>
+            <a class="get-btn-soft" target="_blank" rel="noopener" href="${esc(safeUrl(data.links.todayFeedDoc))}">今日数据 Doc</a>
+            <a class="get-btn-soft" target="_blank" rel="noopener" href="${esc(safeUrl(data.links.archiveDoc))}">7天归档</a>
+            <a class="get-btn-soft" target="_blank" rel="noopener" href="${esc(safeUrl(data.links.evergreenDoc))}">常青池</a>
+          `;
+        }
+        renderFeed();
+        renderTuner();
+        if (isFromCache) {
+          document.getElementById('tuner-status-txt').textContent = '同步中...';
+        } else {
+          markDirty(false);
+        }
+      }
+
+      function bootWithToken(token) {
+        currentToken = token || '';
+        const cached = loadBootstrapCache();
+        if (cached && currentToken) {
+          applyBootstrapData(cached, true);
+        }
+        callGasApi('getAppBootstrap', {}, currentToken)
+          .then(data => {
+            if (currentToken) {
+              try { localStorage.setItem(TOKEN_STORAGE_KEY, currentToken); } catch (e) {}
+            }
+            saveBootstrapCache(data);
+            applyBootstrapData(data, false);
+          })
+          .catch(err => {
+            if (!handleAuthError(err)) {
+              if (!cached) {
+                document.getElementById('auth-gate').style.display = 'none';
+                document.getElementById('app-shell').style.display = 'block';
+                document.getElementById('tabbar-wrap').style.display = 'flex';
+                document.getElementById('contract-preview').textContent = err.message;
+              }
+              showToast('同步异常：' + err.message);
+            }
+          });
+      }
+
+      document.getElementById('auth-submit-btn').addEventListener('click', () => {
+        const val = document.getElementById('auth-token-input').value.trim();
+        if (!val) {
+          document.getElementById('auth-err').textContent = '请输入 ACCESS_TOKEN';
+          return;
+        }
+        bootWithToken(val);
+      });
+
+      window.addEventListener('load', () => {
+        bootWithToken(resolveInitialToken());
+      });
+    })();
+  </script>
+</body>
+</html>
