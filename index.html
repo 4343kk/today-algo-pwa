@@ -903,10 +903,16 @@
       <div class="section-label"><span>3. 细分频道槽位</span><span>具体到方向</span></div>
       <div class="ios-group" id="topic-list"></div>
 
-      <!-- 4. Tactile Style Capsules (Replaces vague mood box) -->
-      <div class="section-label"><span>4. 选材口味开关</span><span>点选即生效</span></div>
+      <!-- 4. Tactile Style Capsules + Free Expression (Equal Weight) -->
+      <div class="section-label"><span>4. 给 AI 的自由补充</span><span>与上方规则同等权重</span></div>
       <div class="ios-group">
-        <div class="capsule-wrap" id="style-capsules"></div>
+        <div class="ios-cell">
+          <div class="cell-main">
+            <div class="cell-sub" style="margin-bottom:6px;">用自然语言直接说想看什么、不想看什么或临时要求，会原话写进指令卡并要求 AI 同级重视。</div>
+            <textarea id="free-note-input" rows="3" class="ios-input" style="resize:vertical; line-height:1.5;" placeholder="例如：最近想多看射频天线实测和芯片封装拆解；B 站可以放宽到 10 分钟左右的精品；少推纯新闻汇总和 AI 吹水视频。"></textarea>
+          </div>
+        </div>
+        <div class="capsule-wrap" id="style-capsules" style="border-top: 0.5px solid var(--sep);"></div>
         <div class="ios-cell" style="border-top: 0.5px solid var(--sep);">
           <div class="cell-main">
             <div class="cell-title" style="font-size:13px; color:var(--ink-3); margin-bottom:4px;">本周临时专题（Boost）</div>
@@ -1288,6 +1294,8 @@
           `;
         }).join('');
 
+        const freeNoteEl = document.getElementById('free-note-input');
+        if (freeNoteEl) freeNoteEl.value = state.freeNote || '';
         document.getElementById('boost-input').value = state.boost || '';
         document.getElementById('ttl-group').innerHTML = [3, 7, 14].map(d => `
           <button type="button" class="ttl-btn ${Number(state.boostTtl) === d ? 'active' : ''}" data-ttl="${d}">${d}天</button>
@@ -1391,6 +1399,11 @@
         else state.styles.push(id);
         markDirty(true);
         renderTuner();
+      });
+
+      document.getElementById('free-note-input').addEventListener('input', (e) => {
+        state.freeNote = e.target.value;
+        markDirty(true);
       });
 
       document.getElementById('boost-input').addEventListener('input', (e) => {
