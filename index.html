@@ -1095,6 +1095,35 @@
       let feedItems = [];
       let feedDate = '';
       let activeFilter = 'all';
+      let batchOffset = { all: 0, video: 0, article: 0 };
+      const BATCH_SIZE = { video: 7, article: 3 };
+
+      function getActiveBatch(allItems, filter) {
+        const unread = allItems.filter(it => !it.watched);
+        const pool = unread.length > 0 ? unread : allItems;
+        if (filter === 'video') {
+          const vids = pool.filter(it => it.type === 'video');
+          if (vids.length <= BATCH_SIZE.video) return vids;
+          const start = batchOffset.video % vids.length;
+          return Array.from({ length: BATCH_SIZE.video }, (_, i) => vids[(start + i) % vids.length]);
+        }
+        if (filter === 'article') {
+          const arts = pool.filter(it => it.type === 'article');
+          if (arts.length <= BATCH_SIZE.article) return arts;
+          const start = batchOffset.article % arts.length;
+          return Array.from({ length: BATCH_SIZE.article }, (_, i) => arts[(start + i) % arts.length]);
+        }
+        // all: 保持最多 7 条视频 + 3 条精读的每批节奏
+        const vids = pool.filter(it => it.type === 'video');
+        const arts = pool.filter(it => it.type === 'article');
+        const vPick = vids.length <= BATCH_SIZE.video
+          ? vids
+          : Array.from({ length: BATCH_SIZE.video }, (_, i) => vids[(batchOffset.all * BATCH_SIZE.video + i) % vids.length]);
+        const aPick = arts.length <= BATCH_SIZE.article
+          ? arts
+          : Array.from({ length: BATCH_SIZE.article }, (_, i) => arts[(batchOffset.all * BATCH_SIZE.article + i) % arts.length]);
+        return vPick.concat(aPick);
+      }
 
       function esc(str) {
         return String(str == null ? '' : str)
@@ -1166,7 +1195,7 @@
           const p = String(feedDate).split('-');
           document.getElementById('today-date-label').textContent = p.length === 3 ? `${Number(p[1])}月${Number(p[2])}日 · 今日精选` : (feedDate + ' · 今日精选');
         }
-        const list = activeFilter === 'all' ? feedItems : feedItems.filter(it => it.type === activeFilter);
+        const list = getActiveBatch(feedItems, activeFilter);
         const hero = list.find(it => it.featured) || list[0];
         const rest = list.filter(it => it !== hero);
 
@@ -1473,22 +1502,44 @@
         const btn = document.getElementById('refresh-now-btn');
         const txt = document.getElementById('refresh-btn-txt');
         if (btn.disabled) return;
+
+        const unreadVids = feedItems.filter(it => !it.watched && it.type === 'video').length;
+        const unreadArts = feedItems.filter(it => !it.watched && it.type === 'article').length;
+        const hasMoreLocal = (activeFilter === 'video' && unreadVids > BATCH_SIZE.video)
+          || (activeFilter === 'article' && unreadArts > BATCH_SIZE.article)
+          || (activeFilter === 'all' && (unreadVids > BATCH_SIZE.video || unreadArts > BATCH_SIZE.article));
+
+        if (hasMoreLocal) {
+          if (activeFilter === 'video') batchOffset.video += BATCH_SIZE.video;
+          else if (activeFilter === 'article') batchOffset.article += BATCH_SIZE.article;
+          else batchOffset.all += 1;
+          renderFeed();
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+          showToast('已秒切下一批未看候选');
+        }
+
+        // 顺带静默从 Drive 底座拉一次最新数据（兼容定时任务刚写入新批次）
         btn.disabled = true;
-        txt.textContent = '生成中...';
-        showToast('正在调用 Gemini 实时筛选...');
-        callGasApi('refreshNow', { mode: activeFilter }, currentToken)
-          .then(res => {
+        txt.textContent = hasMoreLocal ? '换一批' : '同步中...';
+        callGasApi('getAppBootstrap', {}, currentToken)
+          .then(data => {
             btn.disabled = false;
             txt.textContent = '换一批';
-            feedItems = (res.feed && res.feed.items) || [];
-            feedDate = (res.feed && res.feed.date) || feedDate;
-            renderFeed();
-            showToast('已实时刷新 ' + (res.count || feedItems.length) + ' 条推荐');
+            saveBootstrapCache(data);
+            const prevLen = feedItems.length;
+            applyBootstrapData(data, false);
+            if (!hasMoreLocal) {
+              if (feedItems.length > prevLen) {
+                showToast('已拉取新候选（共 ' + feedItems.length + ' 条）');
+              } else {
+                showToast('已同步最新（当前池 ' + feedItems.length + ' 条，已到底）');
+              }
+            }
           })
           .catch(err => {
             btn.disabled = false;
             txt.textContent = '换一批';
-            if (!handleAuthError(err)) showToast('刷新失败：' + err.message);
+            if (!handleAuthError(err) && !hasMoreLocal) showToast('同步失败：' + err.message);
           });
       });
 
