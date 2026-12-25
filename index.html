@@ -830,10 +830,16 @@
           <div class="date-kicker" id="today-date-label">今日精选</div>
           <h1 class="large-title">Today</h1>
         </div>
-        <button type="button" class="header-pill-btn" id="jump-tuner-btn">
-          <span class="status-dot" id="header-dot"></span>
-          <span id="header-preset-name">硬核拆机局</span>
-        </button>
+        <div style="display:flex; align-items:center; gap:8px;">
+          <button type="button" class="header-pill-btn" id="refresh-now-btn" title="调用 Gemini 实时换一批" style="padding:7px 11px;">
+            <svg class="ico" style="width:14px; height:14px;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+            <span id="refresh-btn-txt">换一批</span>
+          </button>
+          <button type="button" class="header-pill-btn" id="jump-tuner-btn">
+            <span class="status-dot" id="header-dot"></span>
+            <span id="header-preset-name">硬核拆机局</span>
+          </button>
+        </div>
       </div>
 
       <div class="segmented" role="tablist">
@@ -1456,6 +1462,29 @@
           .catch(err => {
             btn.disabled = false;
             if (!handleAuthError(err)) showToast('保存失败：' + err.message);
+          });
+      });
+
+      document.getElementById('refresh-now-btn').addEventListener('click', () => {
+        const btn = document.getElementById('refresh-now-btn');
+        const txt = document.getElementById('refresh-btn-txt');
+        if (btn.disabled) return;
+        btn.disabled = true;
+        txt.textContent = '生成中...';
+        showToast('正在调用 Gemini 实时筛选...');
+        callGasApi('refreshNow', { mode: activeFilter }, currentToken)
+          .then(res => {
+            btn.disabled = false;
+            txt.textContent = '换一批';
+            feedItems = (res.feed && res.feed.items) || [];
+            feedDate = (res.feed && res.feed.date) || feedDate;
+            renderFeed();
+            showToast('已实时刷新 ' + (res.count || feedItems.length) + ' 条推荐');
+          })
+          .catch(err => {
+            btn.disabled = false;
+            txt.textContent = '换一批';
+            if (!handleAuthError(err)) showToast('刷新失败：' + err.message);
           });
       });
 
