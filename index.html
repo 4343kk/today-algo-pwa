@@ -946,8 +946,115 @@
       word-break: break-word;
       text-align: center;
       display: none;
-      z-index: 99;
+      z-index: 120;
       box-shadow: 0 10px 26px rgba(0, 0, 0, 0.22);
+    }
+
+    /* Editorial In-App Reader Sheet */
+    .reader-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(24, 24, 27, 0.42);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      z-index: 100;
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+    }
+    .reader-overlay.open { display: flex; }
+    .reader-sheet {
+      width: 100%;
+      max-width: 520px;
+      height: 90vh;
+      background: #FCFBF8;
+      border-radius: 24px 24px 0 0;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 -14px 40px rgba(0, 0, 0, 0.18);
+      animation: sheetUp 0.22s ease;
+    }
+    @keyframes sheetUp {
+      from { transform: translateY(40px); opacity: 0.6; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+    .reader-head {
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--rule);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: #FCFBF8;
+    }
+    .reader-scroll {
+      flex: 1;
+      overflow-y: auto;
+      padding: 20px 22px calc(32px + env(safe-area-inset-bottom));
+    }
+    .reader-kicker {
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--accent);
+      letter-spacing: 0.04em;
+      margin-bottom: 8px;
+    }
+    .reader-title {
+      font-family: var(--serif);
+      font-size: 24px;
+      font-weight: 700;
+      line-height: 1.32;
+      color: var(--ink);
+      margin-bottom: 10px;
+    }
+    .reader-meta {
+      font-size: 12px;
+      color: var(--ink-3);
+      padding-bottom: 14px;
+      margin-bottom: 16px;
+      border-bottom: 1px solid var(--rule-strong);
+    }
+    .reader-body p {
+      font-size: 15.5px;
+      line-height: 1.78;
+      color: #27272A;
+      margin-bottom: 14px;
+    }
+    .reader-body h3 {
+      font-family: var(--serif);
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--ink);
+      margin: 20px 0 8px;
+    }
+    .reader-body blockquote {
+      border-left: 3px solid var(--accent);
+      background: var(--accent-soft);
+      padding: 10px 14px;
+      border-radius: 0 10px 10px 0;
+      font-size: 14px;
+      color: #163628;
+      margin: 14px 0;
+      line-height: 1.65;
+    }
+    .reader-foot {
+      margin-top: 22px;
+      padding-top: 14px;
+      border-top: 1px solid var(--rule);
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .views-tag {
+      font-family: var(--mono);
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--amber);
+      background: var(--amber-soft);
+      padding: 1px 6px;
+      border-radius: 999px;
     }
 
     .auth-wrap { max-width: 440px; margin: 56px auto; padding: 0 18px; }
@@ -1124,6 +1231,26 @@
       </details>
     </section>
   </main>
+
+  <!-- In-App Editorial Article Reader -->
+  <div class="reader-overlay" id="reader-overlay">
+    <div class="reader-sheet">
+      <div class="reader-head">
+        <span class="kicker-row" id="reader-source-badge">早刊精修短刊</span>
+        <button type="button" class="cta-btn-outline" id="reader-close-btn" style="padding:5px 12px;">关闭</button>
+      </div>
+      <div class="reader-scroll">
+        <div class="reader-kicker" id="reader-kicker"></div>
+        <h2 class="reader-title" id="reader-title"></h2>
+        <div class="reader-meta" id="reader-meta"></div>
+        <div class="reader-body" id="reader-body"></div>
+        <div class="reader-foot">
+          <button type="button" class="cta-btn" id="reader-watch-btn">标记已读</button>
+          <a class="cta-btn-outline" id="reader-src-link" href="#" target="_blank" rel="noopener noreferrer">查看信源出处</a>
+        </div>
+      </div>
+    </div>
+  </div>
 
   <!-- Compact 2-Tab Navigation -->
   <nav class="tabbar-wrap" id="tabbar-wrap" aria-label="主导航">
@@ -1329,6 +1456,45 @@
         return vPick.concat(aPick);
       }
 
+      function formatArticleBody(text) {
+        const blocks = String(text || '').replace(/\\n/g, '\n').split(/\n{2,}|\r\n\r\n/);
+        return blocks.map(b => b.trim()).filter(Boolean).map(b => {
+          if (/^#{1,3}\s+/.test(b)) {
+            return `<h3>${esc(b.replace(/^#{1,3}\s+/, ''))}</h3>`;
+          }
+          if (/^>\s*/.test(b)) {
+            return `<blockquote>${esc(b.replace(/^>\s*/, ''))}</blockquote>`;
+          }
+          return `<p>${esc(b).replace(/\n/g, '<br/>')}</p>`;
+        }).join('');
+      }
+
+      let activeReaderId = '';
+      function openReader(item) {
+        if (!item) return;
+        activeReaderId = item.id || '';
+        document.getElementById('reader-source-badge').textContent = (item.platform || '精修短刊') + ' · 内刊直读';
+        document.getElementById('reader-kicker').textContent = item.slot || '早刊 · 原创精修';
+        document.getElementById('reader-title').textContent = item.title || '';
+        document.getElementById('reader-meta').textContent = [item.creator || '', item.duration || '', feedDate || ''].filter(Boolean).join(' · ');
+        const fullText = item.body || item.hard_detail || '暂无正文。';
+        document.getElementById('reader-body').innerHTML = formatArticleBody(fullText);
+        const wBtn = document.getElementById('reader-watch-btn');
+        wBtn.textContent = item.watched ? '已读归档（点击取消）' : '标记已读并归档';
+        const srcLink = document.getElementById('reader-src-link');
+        if (item.url && /^https?:\/\//i.test(item.url)) {
+          srcLink.href = safeUrl(item.url);
+          srcLink.style.display = 'inline-flex';
+        } else {
+          srcLink.style.display = 'none';
+        }
+        document.getElementById('reader-overlay').classList.add('open');
+      }
+
+      function closeReader() {
+        document.getElementById('reader-overlay').classList.remove('open');
+      }
+
       function renderFeed() {
         const totalAll = feedItems.length;
         const watchedAll = feedItems.filter(it => it.watched).length;
@@ -1425,6 +1591,7 @@
                   <div class="story-kicker">
                     <span class="${pm.kick}">${esc(pm.short)}</span>
                     ${it.duration ? `<span>· ${esc(it.duration)}</span>` : ''}
+                    ${it.views ? `<span class="views-tag">${esc(it.views)}</span>` : ''}
                     ${it.slot ? `<span>· ${esc(it.slot.replace(/Slot\s*\d+\s*·?\s*/i, ''))}</span>` : ''}
                   </div>
                   <div class="story-title">${esc(it.title || '')}</div>
@@ -1437,7 +1604,9 @@
                   <button type="button" class="act-btn" data-evergreen="${esc(it.id)}">${ICONS.bookmark}<span>常青</span></button>
                   <button type="button" class="act-btn" data-dismiss="${esc(it.id)}">${ICONS.ban}<span>不看</span></button>
                 </div>
-                <a class="cta-btn-outline" href="${esc(safeUrl(it.url))}" target="_blank" rel="noopener noreferrer">${it.type === 'video' ? '观看' : '原文'}${ICONS.arrow}</a>
+                ${it.type === 'article' && it.body
+                  ? `<button type="button" class="cta-btn-outline" data-open-reader="${esc(it.id)}">精读${ICONS.arrow}</button>`
+                  : `<a class="cta-btn-outline" href="${esc(safeUrl(it.url))}" target="_blank" rel="noopener noreferrer">${it.type === 'video' ? '观看' : '原文'}${ICONS.arrow}</a>`}
               </div>
             </article>
           `;
@@ -1522,12 +1691,31 @@
         });
       });
 
+      document.getElementById('reader-close-btn').addEventListener('click', closeReader);
+      document.getElementById('reader-overlay').addEventListener('click', (e) => {
+        if (e.target.id === 'reader-overlay') closeReader();
+      });
+      document.getElementById('reader-watch-btn').addEventListener('click', () => {
+        if (!activeReaderId) return;
+        callGasApi('markItemWatched', { itemId: activeReaderId }, currentToken)
+          .then(res => {
+            feedItems = res.feed.items || [];
+            renderFeed();
+            document.getElementById('reader-watch-btn').textContent = res.watched ? '已读归档（点击取消）' : '标记已读并归档';
+            showToast(res.watched ? '已标记已读并写入归档' : '已取消标记');
+          })
+          .catch(err => { if (!handleAuthError(err)) showToast('操作失败：' + err.message); });
+      });
+
       document.getElementById('panel-today').addEventListener('click', (e) => {
+        const rd = e.target.closest('[data-open-reader]');
         const w = e.target.closest('[data-watch]');
         const ev = e.target.closest('[data-evergreen]');
         const dis = e.target.closest('[data-dismiss]');
         const tog = e.target.closest('[data-toggle-expand]');
-        if (w) {
+        if (rd) {
+          openReader(feedItems.find(it => it.id === rd.dataset.openReader));
+        } else if (w) {
           const id = w.dataset.watch;
           callGasApi('markItemWatched', { itemId: id }, currentToken)
             .then(res => {
