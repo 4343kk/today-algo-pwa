@@ -1,4 +1,4 @@
-const CACHE_NAME = 'today-algo-pwa-v2';
+const CACHE_NAME = 'today-algo-pwa-v3';
 const ASSETS = ['./', './index.html', './manifest.json', './icon.svg'];
 
 self.addEventListener('install', (event) => {
@@ -21,7 +21,6 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
 
-  // Shell 资源：网络优先，离线回退缓存
   event.respondWith(
     fetch(req)
       .then((res) => {
