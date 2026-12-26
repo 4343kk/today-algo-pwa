@@ -1,4 +1,4 @@
-const CACHE_NAME = 'today-algo-pwa-v3';
+const CACHE_NAME = 'today-algo-pwa-v4';
 const ASSETS = ['./', './index.html', './manifest.json', './icon.svg'];
 
 self.addEventListener('install', (event) => {
